@@ -11,6 +11,7 @@ import { createReadStream } from 'node:fs';
 import { open } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { parseClearsigned, parseControl, parseRelease } from '../lib/deb.ts';
+import { sha256Hex } from '../lib/digests.ts';
 import { canonicalText, dearmor, OpenPgpError, parseSignature, readCertificates, readPackets, verifyDocumentSignature } from '../lib/openpgp.ts';
 import { TarError, tarFiles } from '../lib/tar.ts';
 import { fail, pass, type Check } from './types.ts';
@@ -19,7 +20,6 @@ export const APT_VERIFIER = 'svh-apt/1';
 const PACKAGES_PATH = 'non-free/binary-amd64/Packages';
 const MAX_CONTROL_ARCHIVE = 16 * 1024 * 1024;
 
-const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
 /** InRelease's signature by one of the pinned keys; `keys` are the pinned key files with their fingerprints. */
 export function verifyInRelease(inRelease: Uint8Array, keys: readonly { fingerprint: string; key: Uint8Array }[], now: Date): Check[] {
@@ -58,7 +58,7 @@ export function verifyAptIndex(suite: string, inRelease: Uint8Array, packages: U
   try { listed = parseRelease(parseClearsigned(Buffer.from(inRelease).toString('utf8')).body).sha256.get(PACKAGES_PATH); }
   catch (error) { return [fail('apt.packages-digest', verifier, `${suite} InRelease could not be read: ${(error as Error).message}`)]; }
   if (!listed) return [fail('apt.packages-digest', verifier, `${suite} InRelease lists no SHA-256 for ${PACKAGES_PATH}`)];
-  const actual = sha256(packages);
+  const actual = sha256Hex(packages);
   return listed.hash === actual && listed.size === packages.length
     ? [pass('apt.packages-digest', verifier, `${suite} ${PACKAGES_PATH}: ${packages.length} bytes, sha256 ${actual} as InRelease lists`)]
     : [fail('apt.packages-digest', verifier, `${suite} ${PACKAGES_PATH}: InRelease lists ${listed.size} bytes ${listed.hash}, the file is ${packages.length} bytes ${actual}`)];

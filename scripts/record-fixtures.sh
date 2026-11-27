@@ -61,7 +61,6 @@ keys = ["trackId", "bundleId", "trackName", "sellerName", "version", "currentVer
 out = {"resultCount": data["resultCount"], "results": [{k: r[k] for k in keys if k in r} for r in data["results"]]}
 json.dump(out, open(path, "w"), indent=2); open(path, "a").write("\n")' "$out/ios/itunes-lookup-us.json"
 
-fetch 'https://raw.githubusercontent.com/LoaderSpot/table/main/latest.json' > "$out/loadspot/latest.json"
 fetch 'https://raw.githubusercontent.com/LoaderSpot/table/main/table/versions.json' > "$out/loadspot/versions.json"
 # The newest six versions are enough for the parser tests.
 trim '

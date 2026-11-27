@@ -8,12 +8,12 @@
  * with the values readAppxParts computed; the block map in turn hashes every file (verifyAppxPackage).
  * The signer must be the pinned Store publisher and chain, with its timestamp, to the pinned roots.
  */
-import { createHash } from 'node:crypto';
 import type { TrustAnchors } from '../../lib/trust.ts';
 import {
   hashAlgorithm, OID, parseDistinguishedName, parseSignedData, parseSpcIndirectDataContent, sameAttributes, StructureError,
 } from '../lib/cms.ts';
 import { decodeDer, DerError, hex } from '../lib/der.ts';
+import { sha256Hex } from '../lib/digests.ts';
 import type { AppxParts } from './appx.ts';
 import { pinnedCertificates, verifySignatureBlock, type PinnedRoots } from './authenticode.ts';
 import { fail, pass, type Check } from './types.ts';
@@ -40,7 +40,6 @@ export function appxDigestRecords(digest: Uint8Array): Map<RecordTag, string> {
   return records;
 }
 
-const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
 export function verifyAppxSignature(
   p7x: Uint8Array,
@@ -69,8 +68,8 @@ export function verifyAppxSignature(
   }
 
   const actual: Partial<Record<RecordTag, string>> = {
-    AXPC: parts.axpc, AXCD: parts.axcd, AXCT: sha256(parts.contentTypes), AXBM: sha256(parts.blockMap),
-    ...(parts.codeIntegrity ? { AXCI: sha256(parts.codeIntegrity) } : {}),
+    AXPC: parts.axpc, AXCD: parts.axcd, AXCT: sha256Hex(parts.contentTypes), AXBM: sha256Hex(parts.blockMap),
+    ...(parts.codeIntegrity ? { AXCI: sha256Hex(parts.codeIntegrity) } : {}),
   };
   const problems: string[] = [];
   for (const tag of RECORDS) {

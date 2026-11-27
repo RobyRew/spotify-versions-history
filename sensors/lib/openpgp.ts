@@ -201,17 +201,6 @@ export function readPackets(data: Uint8Array): Packet[] {
   return packets;
 }
 
-/** A packet with a new-format header, encoded the way Go's x/crypto/openpgp serializeHeader writes it. */
-export function encodePacket(tag: number, body: Uint8Array): Uint8Array {
-  if (tag < 1 || tag > 63) throw new RangeError(`packet tag ${tag}`);
-  const length = body.length;
-  let header: Uint8Array;
-  if (length < 192) header = Uint8Array.of(0xc0 | tag, length);
-  else if (length < 8384) header = Uint8Array.of(0xc0 | tag, 192 + ((length - 192) >> 8), (length - 192) & 0xff);
-  else header = concat([Uint8Array.of(0xc0 | tag, 255), be32(length)]);
-  return concat([header, body]);
-}
-
 function readMpi(bytes: Uint8Array, at: number): [value: Uint8Array, next: number] {
   const bits = u16(bytes, at);
   const size = (bits + 7) >> 3;
@@ -228,13 +217,6 @@ function stripLeadingZeros(bytes: Uint8Array): Uint8Array {
 function bitLength(bytes: Uint8Array): number {
   const value = stripLeadingZeros(bytes);
   return value.length === 0 ? 0 : (value.length - 1) * 8 + (32 - Math.clz32(value[0]!));
-}
-
-/** A multiprecision integer: two-byte bit count, then the value's big-endian bytes without leading zeros. */
-export function encodeMpi(value: Uint8Array): Uint8Array {
-  const bytes = stripLeadingZeros(value);
-  const bits = bitLength(bytes);
-  return concat([Uint8Array.of(bits >> 8, bits & 0xff), bytes]);
 }
 
 function leftPad(bytes: Uint8Array, size: number): Uint8Array {

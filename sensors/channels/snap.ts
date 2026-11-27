@@ -26,17 +26,6 @@ export function snapAssertionKey(sha3_384: string): string {
   return Buffer.from(sha3_384, 'hex').toString('base64url');
 }
 
-/** Header fields of an assertion (the part before the first blank line). */
-export function parseAssertionHeaders(text: string): Record<string, string> {
-  const headers: Record<string, string> = {};
-  for (const line of text.replace(/\r\n/g, '\n').split('\n')) {
-    if (line === '') break;
-    const colon = line.indexOf(': ');
-    if (colon > 0 && !line.startsWith(' ')) headers[line.slice(0, colon)] = line.slice(colon + 2);
-  }
-  return headers;
-}
-
 export function snapDetections(info: unknown, trust: TrustAnchors): { reading: Record<string, unknown>; detections: Detection[]; notes: string[] } {
   const data = info as { 'snap-id'?: string; name?: string; 'channel-map'?: ChannelMapEntry[] };
   if (data['snap-id'] !== trust.snap.snapId) throw new Error(`snap-id ${data['snap-id']} is not the pinned ${trust.snap.snapId}`);

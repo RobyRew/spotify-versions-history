@@ -20,6 +20,7 @@ ledger
 scripts
 test
 testdata
+worker
 site/*
 !site/data
 site/data/*

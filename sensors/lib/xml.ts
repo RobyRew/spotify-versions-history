@@ -363,30 +363,6 @@ export function parseXmlFragment(input: string): XmlNode[] {
   return new Reader(prepare(input)).content(null);
 }
 
-/**
- * Text of an XML file's bytes: UTF-8, or UTF-16 when a byte order mark says so. Invalid bytes, or an
- * encoding declaration that disagrees with the bytes, are an XmlError.
- */
-export function decodeXml(bytes: Uint8Array): string {
-  let encoding: 'utf-8' | 'utf-16le' | 'utf-16be' = 'utf-8';
-  let start = 0;
-  if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) start = 3;
-  else if (bytes[0] === 0xff && bytes[1] === 0xfe) [encoding, start] = ['utf-16le', 2];
-  else if (bytes[0] === 0xfe && bytes[1] === 0xff) [encoding, start] = ['utf-16be', 2];
-  let text: string;
-  try {
-    text = new TextDecoder(encoding, { fatal: true, ignoreBOM: true }).decode(bytes.subarray(start));
-  } catch {
-    throw new XmlError(`The bytes are not valid ${encoding.toUpperCase()}`, 0);
-  }
-  const declared = /^<\?xml[^>]*?[ \t\r\n]encoding[ \t\r\n]*=[ \t\r\n]*["']([A-Za-z][A-Za-z0-9._-]*)["']/.exec(text)?.[1]?.toLowerCase();
-  const accepted = encoding === 'utf-8' ? ['utf-8'] : ['utf-16', encoding];
-  if (declared !== undefined && !accepted.includes(declared)) {
-    throw new XmlError(`The document declares encoding ${declared} but its bytes are ${encoding.toUpperCase()}`, 0);
-  }
-  return text;
-}
-
 const ESCAPES: Readonly<Record<string, string>> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' };
 
 /** Escapes text for an element or a double- or single-quoted attribute value. */
@@ -405,13 +381,6 @@ export function children(parent: Parent, localName?: string): XmlElement[] {
   return nodesOf(parent).filter((node): node is XmlElement => node.kind === 'element' && (localName === undefined || node.localName === localName));
 }
 
-/** The child element with this local name, or undefined; an XmlError when there are several. */
-export function optionalChild(parent: Parent, localName: string): XmlElement | undefined {
-  const found = children(parent, localName);
-  if (found.length > 1) throw new XmlError(`${label(parent)} has ${found.length} <${localName}> elements, expected at most one`, offsetOf(parent));
-  return found[0];
-}
-
 /** The one child element with this local name; an XmlError when there is none or several. */
 export function onlyChild(parent: Parent, localName: string): XmlElement {
   const found = children(parent, localName);
@@ -427,11 +396,6 @@ export function textOf(element: XmlElement): string {
     if (node.kind === 'text') text += node.text;
   }
   return text;
-}
-
-/** True for a node that carries no content: whitespace text, a comment or a processing instruction. */
-export function isBlank(node: XmlNode): boolean {
-  return node.kind === 'comment' || node.kind === 'instruction' || (node.kind === 'text' && !node.cdata && /^[ \t\n]*$/.test(node.text));
 }
 
 /**

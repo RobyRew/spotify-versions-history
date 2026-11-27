@@ -16,7 +16,7 @@ import { createReadStream } from 'node:fs';
 import { open } from 'node:fs/promises';
 import type { TrustAnchors } from '../../lib/trust.ts';
 import {
-  ATTRIBUTE_OIDS, attributes, buildChain, hashAlgorithm, isHashName, OID, parseCertificate, parseDistinguishedName, parseSignedData,
+  ATTRIBUTE_OIDS, attributes, buildChain, hashAlgorithm, isHashName, iso, OID, parseCertificate, parseDistinguishedName, parseSignedData,
   parseSpcIndirectDataContent, sameAttributes, signerCertificate, StructureError, verifySigner, verifyTimestamp,
   type Certificate, type HashName, type SignedData,
 } from '../lib/cms.ts';
@@ -42,7 +42,6 @@ export function pinnedCertificates(certificates: readonly X509Certificate[]): Ce
   return certificates.map(certificate => parseCertificate(new Uint8Array(certificate.raw)));
 }
 
-const iso = (date: Date) => date.toISOString().replace('.000Z', 'Z');
 
 export interface SignatureBlockResult {
   certificate: Certificate;

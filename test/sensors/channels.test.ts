@@ -4,7 +4,8 @@ import { aptSuite } from '../../sensors/channels/apt.ts';
 import { itunesReading } from '../../sensors/channels/ios.ts';
 import { loadspotDetections } from '../../sensors/channels/loadspot.ts';
 import { installerVersion, macos, MACOS_DMGS, MACOS_INSTALLER } from '../../sensors/channels/macos.ts';
-import { parseAssertionHeaders, snapAssertionKey, snapDetections } from '../../sensors/channels/snap.ts';
+import { snapAssertionKey, snapDetections } from '../../sensors/channels/snap.ts';
+import { parseAssertions } from '../../sensors/verify/snap.ts';
 import { storeDetections } from '../../sensors/channels/store.ts';
 import { windows, WINDOWS_URLS } from '../../sensors/channels/windows.ts';
 import type { SensorContext } from '../../sensors/types.ts';
@@ -102,7 +103,7 @@ describe('snap', () => {
   it('finds the Canonical assertion for a revision under the base64url of its sha3-384', async () => {
     const { detections } = snapDetections(JSON.parse(await fixtureText('snap/info.json')), anchors);
     const stable = detections.find(d => d.meta.revision === 99)!;
-    const assertion = parseAssertionHeaders(await fixtureText('snap/snap-revision-stable.assert'));
+    const assertion = parseAssertions(await fixtureText('snap/snap-revision-stable.assert'))[0]!.headers;
     expect(assertion['snap-sha3-384']).toBe(snapAssertionKey(stable.claimed.sha3_384!));
     expect(assertion).toMatchObject({ type: 'snap-revision', 'authority-id': anchors.snap.authority, 'snap-id': anchors.snap.snapId, 'developer-id': anchors.snap.developerId, 'snap-revision': '99', 'snap-size': String(stable.size) });
   });

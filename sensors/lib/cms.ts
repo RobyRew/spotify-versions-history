@@ -765,7 +765,8 @@ function candidatePaths(leaf: Certificate, pool: readonly Certificate[], roots: 
   return found.sort((a, b) => a.length - b.length);
 }
 
-const iso = (date: Date) => date.toISOString().replace('.000Z', 'Z');
+/** A date as ISO 8601 without zero milliseconds, as the checks' messages print it. */
+export const iso = (date: Date) => date.toISOString().replace('.000Z', 'Z');
 
 /** The first problem of one path, or null when every certificate in it is acceptable at `at`. */
 function pathProblem(chain: readonly Certificate[], request: ChainRequest): string | null {

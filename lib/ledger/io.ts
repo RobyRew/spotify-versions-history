@@ -40,7 +40,8 @@ export function ledgerFiles(ledger: Ledger): Map<string, string> {
   return files;
 }
 
-async function readOptional(path: string): Promise<unknown> {
+/** The JSON in a file, or null when the file does not exist. */
+export async function readOptional(path: string): Promise<unknown> {
   try { return JSON.parse(await readFile(path, 'utf8')); }
   catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;

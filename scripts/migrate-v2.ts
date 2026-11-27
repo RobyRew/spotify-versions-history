@@ -2,10 +2,9 @@
  * Converts the v1 data files into ledger v2. Kept in the repository so the conversion can be re-run
  * and reviewed: node scripts/migrate-v2.ts [--from site/data] [--out ledger]
  */
-import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { writeLedger } from '../lib/ledger/io.ts';
+import { readOptional, writeLedger } from '../lib/ledger/io.ts';
 import { fromLegacy } from '../lib/ledger/legacy.ts';
 import type { LegacyCatalog, LegacyOfficial } from '../lib/v1/catalog.ts';
 
@@ -13,13 +12,7 @@ const { values } = parseArgs({ options: { from: { type: 'string' }, out: { type:
 const from = values.from ?? 'site/data';
 const out = values.out ?? 'ledger';
 
-async function readJson(name: string): Promise<unknown> {
-  try { return JSON.parse(await readFile(join(from, name), 'utf8')); }
-  catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
-    throw error;
-  }
-}
+const readJson = (name: string) => readOptional(join(from, name));
 
 const catalog = await readJson('catalog.json');
 const official = await readJson('official.json');

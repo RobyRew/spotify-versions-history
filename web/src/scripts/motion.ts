@@ -17,34 +17,6 @@ export function heroIn(): void {
   if (panel) timeline.from(panel, { y: 28, opacity: 0, duration: 0.8, clearProps: 'transform,opacity' }, 0.15);
 }
 
-const NUMBER = new Intl.NumberFormat('en');
-
-/** Numbers in `[data-count]` tick up from zero the first time they are on screen. */
-export function countUp(selector: string): void {
-  if (still()) return;
-  const items = gsap.utils.toArray<HTMLElement>(selector);
-  const run = (element: HTMLElement) => {
-    const target = Number(element.dataset.count);
-    if (!Number.isFinite(target) || target <= 0) return;
-    const state = { value: 0 };
-    gsap.to(state, {
-      value: target,
-      duration: Math.min(1.4, 0.5 + target / 400),
-      ease: 'power2.out',
-      onUpdate: () => { element.textContent = NUMBER.format(Math.round(state.value)); },
-      onComplete: () => { element.textContent = NUMBER.format(target); },
-    });
-  };
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      observer.unobserve(entry.target);
-      run(entry.target as HTMLElement);
-    }
-  });
-  for (const item of items) observer.observe(item);
-}
-
 /**
  * Elements matching the selector rise into place as they scroll into view, in a short stagger per
  * batch. Checked on scroll once per frame rather than with an IntersectionObserver: a fast scroll or

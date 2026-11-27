@@ -1,12 +1,20 @@
 node_modules/
 .astro/
 dist/
+dist-api/
 __pycache__/
 .DS_Store
-site/var/
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
-dist-api/
+# The website's local data (web/README.md)
 web/.data/
 web/data/
+# Secrets and local Cloudflare state
+.env
+.env.*
+.dev.vars
+.wrangler/
+# iCloud conflict copies ("file 2.ts")
+* 2
+* 2.*

@@ -285,11 +285,6 @@ export function boolean(element: DerElement, what = 'BOOLEAN'): boolean {
   return content[0] === 0xff;
 }
 
-export function nullValue(element: DerElement, what = 'NULL'): null {
-  if (expectTag(element, CLASS.universal, TAG.null, what).length !== 0) throw new DerError(`${what}: NULL at offset ${element.start} has content`);
-  return null;
-}
-
 const UTC_TIME = /^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})Z$/;
 const GENERALIZED_TIME = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?:\.(\d*[1-9]))?Z$/;
 
