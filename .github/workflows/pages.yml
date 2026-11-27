@@ -1,4 +1,9 @@
 name: Version catalog
+# GitHub Pages: the v1 JSON feeds (api/v1/catalog.json, api/v1/windows-x64.json) that outside apps
+# read, a landing page that sends people to https://version-history.spotify.robyrew.com, redirects
+# from the old library pages, and /data/health.json + /data/verification.json for the website.
+# Every 6 hours the refresh job updates site/data (the LoadSpot table and Spotify's apt index, the
+# App Store and Microsoft Store listings, the iOS and Android history) and commits only a change.
 on:
   push:
     branches: [main]
@@ -11,8 +16,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-env:
-  NODE_OPTIONS: --experimental-sqlite
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
@@ -73,7 +76,7 @@ jobs:
           ref: ${{ needs.refresh.outputs.ref || github.sha }}
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: '26'
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: npm ci --prefix site

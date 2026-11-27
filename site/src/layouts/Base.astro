@@ -1,17 +1,15 @@
 ---
 import GlassBar from '@robyrew/ui/components/GlassBar.astro';
 import { themeBootstrap } from '@robyrew/web-config/theme-bootstrap';
+import { SITE } from '../lib/site.mjs';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   description: string;
-  page?: 'library' | 'probes' | 'api' | 'release';
 }
-const { title, description, page = 'library' } = Astro.props;
+const { title, description } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const href = (path: string) => `${base}${path}`;
-const signIn = `https://version-history.spotify.robyrew.com/api/auth/sign-in?returnTo=${encodeURIComponent('/')}`;
 ---
 
 <!doctype html>
@@ -21,6 +19,7 @@ const signIn = `https://version-history.spotify.robyrew.com/api/auth/sign-in?ret
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={SITE} />
     <meta name="theme-color" content="#08090d" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#e8eaf0" media="(prefers-color-scheme: light)" />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
@@ -33,11 +32,11 @@ const signIn = `https://version-history.spotify.robyrew.com/api/auth/sign-in?ret
         brandHref={base}
         labels={{ nav: 'Main navigation', home: 'Spotify versions, home' }}
         links={[
-          { label: 'Library', href: href(''), current: page === 'library' },
-          { label: 'Probes', href: href('probes/'), current: page === 'probes' },
-          { label: 'API', href: href('api/'), current: page === 'api' },
+          { label: 'Versions', href: `${SITE}/versions` },
+          { label: 'Probes', href: `${SITE}/probes` },
+          { label: 'API', href: `${SITE}/api` },
         ]}
-        action={{ label: 'Sign in', href: signIn }}
+        action={{ label: 'Open the archive', href: SITE, primary: true }}
       >
         <span slot="brand" class="brand-name">Versions <small>Spotify</small></span>
         <div slot="end" class="rw-seg theme-switch" role="radiogroup" aria-label="Theme" data-rw-seg="select">

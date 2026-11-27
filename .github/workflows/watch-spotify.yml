@@ -7,11 +7,6 @@ on:
   schedule:
     - cron: '*/30 * * * *'
   workflow_dispatch:
-    inputs:
-      archive:
-        description: 'Attach captured installers to the spotify-installers release (overrides the SPOTIFY_ARCHIVE_TAG variable for this run)'
-        type: boolean
-        default: false
 permissions:
   contents: write
   actions: write
@@ -26,17 +21,13 @@ jobs:
     env:
       # Secrets cannot be tested in a step's `if`; a job-level flag can.
       HAS_CREDENTIALS: ${{ secrets.SPOTIFY_CREDENTIALS != '' }}
-      # Archiving is opt-in: set the SPOTIFY_ARCHIVE_TAG repository variable, or tick the input for one run.
-      ARCHIVE_RELEASE_TAG: ${{ inputs.archive && 'spotify-installers' || vars.SPOTIFY_ARCHIVE_TAG }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: main
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
-      - name: Enable the built-in sqlite used by the archive tests
-        run: echo "NODE_OPTIONS=--experimental-sqlite" >> "$GITHUB_ENV"
+          node-version: '26'
       - uses: actions/setup-python@v6
         if: env.HAS_CREDENTIALS == 'true'
         with:
@@ -49,7 +40,6 @@ jobs:
       - name: Check Spotify's servers and record new builds
         id: watch
         env:
-          GH_TOKEN: ${{ github.token }}
           SPOTIFY_CREDENTIALS: ${{ secrets.SPOTIFY_CREDENTIALS }}
         run: node site/scripts/watch-official.mjs
       - name: Validate the catalog with the new observations

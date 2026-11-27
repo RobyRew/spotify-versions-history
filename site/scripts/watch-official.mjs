@@ -7,13 +7,13 @@
 //     own binary_hash of the file. Both sensors land in the same record per build, keyed by hash:
 //     a build seen by both is marked verified when Spotify's hash matches the downloaded file, and
 //     flagged as a conflict when it does not.
-// Records live in site/data/official.json. When ARCHIVE_RELEASE_TAG is set, each captured file is
-// attached to that GitHub release under the stable spotify_installer-<version>-<arch>.exe name.
+// Records live in site/data/official.json. The archive's own copies of checked builds are kept in R2
+// by the verify workflow (sensors/archive.ts), not here.
 import { createHash } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
 import { mkdtemp, readFile, rename, rm, writeFile, open } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { basename, join } from 'node:path';
+import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { spawnSync } from 'node:child_process';
@@ -134,24 +134,6 @@ export async function captureByName(url, { expectVersion, name }, directory, fet
   return { path: named, sha256: sha256.digest('hex'), sha1: sha1.digest('hex'), size: bytes, lastModified: head.lastModified, etag: head.etag, fullVersion: expectVersion, name };
 }
 
-/** Attaches a captured file to the rolling release. Returns the asset URL, or null when archiving is off. */
-export function archive(file, tag, repository, { run = spawnSync } = {}) {
-  if (!tag) return null;
-  if (basename(file.path) !== file.name) throw new Error(`archive: ${file.path} must be named ${file.name}`);
-  const result = run('gh', ['release', 'upload', tag, file.path, '--repo', repository, '--clobber'], { stdio: 'inherit' });
-  if (result.status !== 0) throw new Error(`gh release upload exited with ${result.status}`);
-  return `https://github.com/${repository}/releases/download/${tag}/${file.name}`;
-}
-
-export function ensureRelease(tag, repository, { run = spawnSync } = {}) {
-  if (!tag) return;
-  if (run('gh', ['release', 'view', tag, '--repo', repository], { stdio: 'ignore' }).status === 0) return;
-  const notes = 'Spotify installers downloaded by this repository\'s CI from download.scdn.co at release time. ' +
-    'Each asset\'s SHA-256, ETag and capture date are listed in site/data/official.json and on the Pages catalog.';
-  const result = run('gh', ['release', 'create', tag, '--repo', repository, '--title', 'Spotify installers (CI copies)', '--notes', notes, '--latest=false'], { stdio: 'inherit' });
-  if (result.status !== 0) throw new Error(`gh release create exited with ${result.status}`);
-}
-
 /** Pure state transition: heads replace the watched section; captured builds are merged by hash. */
 export function applyObservations(previous, heads, captures, checkedAt) {
   const watched = { ...(previous?.watched ?? {}) };
@@ -224,42 +206,10 @@ export function reconcileUpdateService(state, probe, checkedAt) {
   return missing;
 }
 
-/**
- * Where a recorded build can still be fetched for the archive, best source first: Spotify's permanent
- * URL while its ETag is the one recorded, the update service's signed link (valid 30 days), then the
- * mirror's stable filename. Whatever the source, the upload happens only if the bytes hash to the
- * SHA-256 CI recorded from Spotify, so an archive copy is always Spotify's file.
- */
-export function archiveCandidates(build, heads, probe) {
-  const watched = WATCHED.find(w => w.platform === build.platform && w.architecture === build.architecture) ?? null;
-  // A macOS row with neither a matching DMG ETag nor an update-service offer has nothing to fetch.
-  if (build.platform !== 'windows' && build.platform !== 'macos') return { watched: null, candidates: [] };
-  const candidates = [];
-  if (watched && heads[watched.id]?.etag === build.etag) candidates.push({ url: watched.url, etag: build.etag, size: build.size });
-  const offer = Object.values(probe?.results ?? {}).find(r => r?.os === build.platform && r.architecture === build.architecture && r.fullVersion?.toLowerCase() === build.fullVersion.toLowerCase());
-  if (offer?.url) candidates.push({ url: offer.url, size: build.size });
-  if (candidates.length === 0 && build.platform === 'macos') return { watched: null, candidates: [] };
-  const suffix = build.platform === 'macos' && build.architecture === 'x64' ? 'x86_64' : build.architecture;
-  const file = build.platform === 'macos'
-    ? `spotify-autoupdate-${build.fullVersion}-${suffix}.tbz`
-    : `spotify_installer-${build.fullVersion}-${build.architecture}.exe`;
-  candidates.push({ url: `https://loadspot.amd64fox1.workers.dev/download/${file}`, size: build.size });
-  return { watched, candidates };
-}
-
 function signedLink(previous, result, checkedAt) {
   const keep = previous?.signedUrl && previous.signedUntil && Date.parse(previous.signedUntil) - Date.parse(checkedAt) > 7 * 86_400_000;
   if (keep) return { signedUrl: previous.signedUrl, signedUntil: previous.signedUntil };
   return result.url && result.signedUntil ? { signedUrl: result.url, signedUntil: result.signedUntil } : {};
-}
-
-/** A recorded archive link must still answer; a dead one is dropped so the backfill replaces it. */
-export async function archiveAlive(url, fetchImpl = fetch) {
-  try {
-    const response = await fetchImpl(url, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(20_000) });
-    await response.body?.cancel();
-    return response.status === 200;
-  } catch { return false; }
 }
 
 /** Runs the Python probe when credentials are configured; null when skipped or unusable. */
@@ -277,8 +227,6 @@ export function runProbe({ run = spawnSync, env = process.env } = {}) {
 
 async function main() {
   const target = new URL('../data/official.json', import.meta.url);
-  const repository = process.env.GITHUB_REPOSITORY ?? 'RobyRew/spotify-versions-history';
-  const tag = process.env.ARCHIVE_RELEASE_TAG || '';
   let previous = null;
   try { previous = JSON.parse(await readFile(target, 'utf8')); } catch (error) { if (error.code !== 'ENOENT') throw error; }
   const checkedAt = new Date().toISOString();
@@ -293,12 +241,10 @@ async function main() {
   const captures = [];
   const directory = await mkdtemp(join(tmpdir(), 'spotify-official-'));
   const record = (watched, file, extra) => {
-    ensureRelease(tag, repository);
-    const asset = archive(file, tag, repository);
     const build = { fullVersion: file.fullVersion, platform: watched.platform, architecture: watched.architecture, sha256: file.sha256, sha1: file.sha1,
-      size: file.size, lastModified: file.lastModified, capturedAt: checkedAt, ...extra, ...(asset ? { archive: asset, archivedFrom: new URL(extra.url).host } : {}) };
+      size: file.size, lastModified: file.lastModified, capturedAt: checkedAt, ...extra };
     captures.push(build);
-    console.log(`${watched.id}: ${file.fullVersion} sha256=${file.sha256}${asset ? ` archived at ${asset}` : ''}`);
+    console.log(`${watched.id}: ${file.fullVersion} sha256=${file.sha256}`);
     return build;
   };
   try {
@@ -335,28 +281,6 @@ async function main() {
       merged.updateService = next.updateService;
       reconcileUpdateService(merged, probe, checkedAt);
       Object.assign(next, merged);
-    }
-    for (const build of next.builds.filter(b => b.archive)) {
-      if (await archiveAlive(build.archive)) continue;
-      console.warn(`${build.fullVersion} ${build.architecture}: archive copy ${build.archive} does not answer; dropping it`);
-      delete build.archive; delete build.archivedFrom;
-    }
-    // Archiving may be switched on after builds were recorded: backfill what is still obtainable.
-    if (tag) {
-      for (const build of next.builds.filter(b => !b.archive && b.platform === 'windows')) {
-        const { watched, candidates } = archiveCandidates(build, heads, probe);
-        for (const candidate of candidates) {
-          try {
-            const file = await capture(watched, { ...candidate, expectVersion: build.fullVersion }, directory);
-            if (file.sha256 !== build.sha256) { console.warn(`${watched.id}: ${candidate.url} hashes to ${file.sha256}, not the recorded ${build.sha256}; not archived`); continue; }
-            ensureRelease(tag, repository);
-            build.archive = archive(file, tag, repository);
-            build.archivedFrom = new URL(candidate.url).host;
-            console.log(`${watched.id}: ${build.fullVersion} archived from ${build.archivedFrom} at ${build.archive}`);
-            break;
-          } catch (error) { console.warn(`${watched.id}: ${candidate.url}: ${error.message}`); }
-        }
-      }
     }
     const differs = !previous || canonical(previous) !== canonical(next);
     if (differs) await writeFile(target, serialize(next));
