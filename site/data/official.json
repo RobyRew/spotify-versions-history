@@ -2,46 +2,46 @@
   "schemaVersion": 1,
   "watched": {
     "windows-x64": {
-      "etag": "\"d6e7c273e57794a92df086fee0f068ba\"",
-      "size": 161498592,
-      "lastModified": "2026-11-27T08:24:38.000Z",
-      "checkedAt": "2026-11-27T08:34:44.245Z",
-      "changedAt": "2026-11-27T08:34:44.245Z"
+      "etag": "\"9f0d735b1700946e6734e9c6d4c3946f\"",
+      "size": 163969552,
+      "lastModified": "2026-12-03T08:53:56.000Z",
+      "checkedAt": "2026-12-03T09:09:39.376Z",
+      "changedAt": "2026-12-03T09:09:39.376Z"
     },
     "windows-arm64": {
-      "etag": "\"5ba2937bf7eb4792955b7fb45ec33d1c\"",
-      "size": 146255600,
-      "lastModified": "2026-11-27T08:24:29.000Z",
-      "checkedAt": "2026-11-27T08:34:44.245Z",
-      "changedAt": "2026-11-27T08:34:44.245Z"
+      "etag": "\"78158b8a88e3537f2811cb4932a626c6\"",
+      "size": 146570560,
+      "lastModified": "2026-12-03T08:53:47.000Z",
+      "checkedAt": "2026-12-03T09:09:39.376Z",
+      "changedAt": "2026-12-03T09:09:39.376Z"
     },
     "windows-x86": {
       "etag": "\"a816e28898a9ff39494517a116be708e\"",
       "size": 105290384,
       "lastModified": "2026-02-22T18:28:34.000Z",
-      "checkedAt": "2026-11-27T08:34:44.245Z",
+      "checkedAt": "2026-12-03T09:09:39.376Z",
       "changedAt": "2026-09-18T04:29:31.949Z"
     },
     "windows-online": {
-      "etag": "\"e379d0e64a34cb84e7d6eaf7af1246ee\"",
+      "etag": "\"be439763e2265f03c752606e6eec1e5e\"",
       "size": 1037800,
-      "lastModified": "2026-11-27T08:24:29.000Z",
-      "checkedAt": "2026-11-27T08:34:44.245Z",
-      "changedAt": "2026-11-27T08:34:44.245Z"
+      "lastModified": "2026-12-03T08:53:47.000Z",
+      "checkedAt": "2026-12-03T09:09:39.376Z",
+      "changedAt": "2026-12-03T09:09:39.376Z"
     },
     "macos-x64": {
-      "etag": "\"f4836969c39bf66b1a41ebdb621e58b3\"",
-      "size": 197752926,
-      "lastModified": "2026-11-27T08:24:34.000Z",
-      "checkedAt": "2026-11-27T08:34:44.245Z",
-      "changedAt": "2026-11-27T08:34:44.245Z"
+      "etag": "\"277e731ba28173aad3973c030b5b399d\"",
+      "size": 199964632,
+      "lastModified": "2026-12-03T08:53:52.000Z",
+      "checkedAt": "2026-12-03T09:09:39.376Z",
+      "changedAt": "2026-12-03T09:09:39.376Z"
     },
     "macos-arm64": {
-      "etag": "\"87237fbc1e48649b41084a47dc7eb696\"",
-      "size": 179337839,
-      "lastModified": "2026-11-27T08:24:43.000Z",
-      "checkedAt": "2026-11-27T08:34:44.245Z",
-      "changedAt": "2026-11-27T08:34:44.245Z"
+      "etag": "\"f421a32e27c88e9c096c434f6ac12631\"",
+      "size": 181361212,
+      "lastModified": "2026-12-03T08:54:01.000Z",
+      "checkedAt": "2026-12-03T09:09:39.376Z",
+      "changedAt": "2026-12-03T09:09:39.376Z"
     }
   },
   "updateService": {
@@ -87,6 +87,36 @@
     }
   },
   "builds": [
+    {
+      "fullVersion": "1.3.12.2781.g1dd5c2566d12",
+      "platform": "windows",
+      "architecture": "x64",
+      "sha256": "0f206d72c93d3758c181293e81be27b9d5069e11fe24f47df1620c09c889b10a",
+      "sha1": "5830e056d0f5195814756b06ce6c7030015ca35f",
+      "size": 163969552,
+      "lastModified": "2026-12-03T08:53:56.000Z",
+      "capturedAt": "2026-12-03T09:09:39.376Z",
+      "url": "https://download.scdn.co/SpotifyFullSetupX64.exe",
+      "etag": "\"9f0d735b1700946e6734e9c6d4c3946f\"",
+      "sensors": [
+        "permanent-url"
+      ]
+    },
+    {
+      "fullVersion": "1.3.12.2781.g1dd5c2566d12",
+      "platform": "windows",
+      "architecture": "arm64",
+      "sha256": "ff4a47cc9f5135fb17d8a0723ea32ee7b713e2b4b4d65daec211c5523efbc609",
+      "sha1": "ad869a6201839c0c7d552b84b1e301a58ecde1e2",
+      "size": 146570560,
+      "lastModified": "2026-12-03T08:53:47.000Z",
+      "capturedAt": "2026-12-03T09:09:39.376Z",
+      "url": "https://download.scdn.co/SpotifyFullSetupARM64.exe",
+      "etag": "\"78158b8a88e3537f2811cb4932a626c6\"",
+      "sensors": [
+        "permanent-url"
+      ]
+    },
     {
       "fullVersion": "1.3.11.2657.gab535a3f4acc",
       "platform": "windows",
