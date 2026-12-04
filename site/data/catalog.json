@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-30T18:27:16.571Z",
+  "updatedAt": "2026-12-04T18:25:39.984Z",
   "testedVersion": "1.2.93.667.g7b5cc0ce",
   "upstream": [
     "https://raw.githubusercontent.com/LoaderSpot/table/main/table/versions.json",
@@ -10,6 +10,150 @@
     "https://repository.spotify.com/dists/stable/non-free/binary-i386/Packages"
   ],
   "entries": [
+    {
+      "id": "1.3.13.2972.g6a2b09afd11e-windows-x64",
+      "version": "1.3.13.2972",
+      "fullVersion": "1.3.13.2972.g6a2b09afd11e",
+      "platform": "windows",
+      "architecture": "x64",
+      "format": "exe",
+      "date": "2026-12-04",
+      "size": 165890096,
+      "tested": false,
+      "sources": [
+        {
+          "url": "https://loadspot.amd64fox1.workers.dev/download/spotify_installer-1.3.13.2972.g6a2b09afd11e-x64.exe",
+          "kind": "mirror",
+          "label": "LoadSpot mirror"
+        }
+      ]
+    },
+    {
+      "id": "1.3.13.2972.g6a2b09afd11e-windows-arm64",
+      "version": "1.3.13.2972",
+      "fullVersion": "1.3.13.2972.g6a2b09afd11e",
+      "platform": "windows",
+      "architecture": "arm64",
+      "format": "exe",
+      "date": "2026-12-04",
+      "size": 148294144,
+      "tested": false,
+      "sources": [
+        {
+          "url": "https://loadspot.amd64fox1.workers.dev/download/spotify_installer-1.3.13.2972.g6a2b09afd11e-arm64.exe",
+          "kind": "mirror",
+          "label": "LoadSpot mirror"
+        }
+      ]
+    },
+    {
+      "id": "1.3.13.2972.g6a2b09afd11e-macos-x64",
+      "version": "1.3.13.2972",
+      "fullVersion": "1.3.13.2972.g6a2b09afd11e",
+      "platform": "macos",
+      "architecture": "x64",
+      "format": "tbz",
+      "date": "2026-12-04",
+      "size": 197392785,
+      "tested": false,
+      "sources": [
+        {
+          "url": "https://loadspot.amd64fox1.workers.dev/download/spotify-autoupdate-1.3.13.2972.g6a2b09afd11e-x86_64.tbz",
+          "kind": "mirror",
+          "label": "LoadSpot mirror"
+        }
+      ]
+    },
+    {
+      "id": "1.3.13.2972.g6a2b09afd11e-macos-arm64",
+      "version": "1.3.13.2972",
+      "fullVersion": "1.3.13.2972.g6a2b09afd11e",
+      "platform": "macos",
+      "architecture": "arm64",
+      "format": "tbz",
+      "date": "2026-12-04",
+      "size": 178485606,
+      "tested": false,
+      "sources": [
+        {
+          "url": "https://loadspot.amd64fox1.workers.dev/download/spotify-autoupdate-1.3.13.2972.g6a2b09afd11e-arm64.tbz",
+          "kind": "mirror",
+          "label": "LoadSpot mirror"
+        }
+      ]
+    },
+    {
+      "id": "1.3.13.2971.g9513519603e5-windows-x64",
+      "version": "1.3.13.2971",
+      "fullVersion": "1.3.13.2971.g9513519603e5",
+      "platform": "windows",
+      "architecture": "x64",
+      "format": "exe",
+      "date": "2026-12-04",
+      "size": 165806048,
+      "tested": false,
+      "sources": [
+        {
+          "url": "https://loadspot.amd64fox1.workers.dev/download/spotify_installer-1.3.13.2971.g9513519603e5-x64.exe",
+          "kind": "mirror",
+          "label": "LoadSpot mirror"
+        }
+      ]
+    },
+    {
+      "id": "1.3.13.2971.g9513519603e5-windows-arm64",
+      "version": "1.3.13.2971",
+      "fullVersion": "1.3.13.2971.g9513519603e5",
+      "platform": "windows",
+      "architecture": "arm64",
+      "format": "exe",
+      "date": "2026-12-04",
+      "size": 148277544,
+      "tested": false,
+      "sources": [
+        {
+          "url": "https://loadspot.amd64fox1.workers.dev/download/spotify_installer-1.3.13.2971.g9513519603e5-arm64.exe",
+          "kind": "mirror",
+          "label": "LoadSpot mirror"
+        }
+      ]
+    },
+    {
+      "id": "1.3.13.2971.g9513519603e5-macos-x64",
+      "version": "1.3.13.2971",
+      "fullVersion": "1.3.13.2971.g9513519603e5",
+      "platform": "macos",
+      "architecture": "x64",
+      "format": "tbz",
+      "date": "2026-12-04",
+      "size": 197036933,
+      "tested": false,
+      "sources": [
+        {
+          "url": "https://loadspot.amd64fox1.workers.dev/download/spotify-autoupdate-1.3.13.2971.g9513519603e5-x86_64.tbz",
+          "kind": "mirror",
+          "label": "LoadSpot mirror"
+        }
+      ]
+    },
+    {
+      "id": "1.3.13.2971.g9513519603e5-macos-arm64",
+      "version": "1.3.13.2971",
+      "fullVersion": "1.3.13.2971.g9513519603e5",
+      "platform": "macos",
+      "architecture": "arm64",
+      "format": "tbz",
+      "date": "2026-12-04",
+      "size": 178468372,
+      "tested": false,
+      "sources": [
+        {
+          "url": "https://loadspot.amd64fox1.workers.dev/download/spotify-autoupdate-1.3.13.2971.g9513519603e5-arm64.tbz",
+          "kind": "mirror",
+          "label": "LoadSpot mirror"
+        }
+      ]
+    },
     {
       "id": "1.3.12.2781.g1dd5c2566d12-windows-x64",
       "version": "1.3.12.2781",
