@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-11-25T18:23:55.352Z",
+  "checkedAt": "2026-12-07T18:26:02.740Z",
   "ios": {
     "bundleId": "com.spotify.client",
-    "version": "9.2.2",
-    "releaseDate": "2026-11-20T07:17:17Z",
+    "version": "9.2.6",
+    "releaseDate": "2026-12-03T06:57:04Z",
     "listing": "https://apps.apple.com/us/app/spotify-music-and-podcasts/id324684580",
     "devices": [
       "ios",
@@ -15,7 +15,7 @@
     "productId": "9NCBCSZSJRSB",
     "title": "Spotify - Music and Podcasts",
     "version": null,
-    "lastUpdate": "2026-11-25T17:34:40Z",
+    "lastUpdate": "2026-12-07T14:29:51Z",
     "listing": "https://apps.microsoft.com/detail/9ncbcszsjrsb"
   },
   "android": {
