@@ -33,7 +33,7 @@ the next run captures the new one.
 | Linux apt (`.deb`) | `InRelease` OpenPGP signature by the pinned key, valid when made and now; `Packages` SHA-256 listed in `InRelease`; `.deb` SHA-256 listed in `Packages`; the `control` file's Package, Version and Architecture | — | `gpgv` (Linux) |
 | Linux snap (`.snap`) | the snap-revision assertion signed by Canonical's store key, that key's account-key assertion signed by snapd's root key, the root's self-signature and pinned id, the keys' validity windows, the file's SHA3-384 and size, snap-id, developer-id and the snap-declaration's name | — | — |
 
-Three facts the real files showed, which the checks rely on:
+Four facts the real files showed, which the checks rely on:
 
 - Spotify's DMG is not signed itself. The app inside is, and the notarization ticket is stapled to the
   image, not to the app. So `macos.dmg-signature` is a skip and `stapler validate` runs on the image.
@@ -111,6 +111,15 @@ Two things open an issue labelled `sensor-alert`: one of Spotify's current-build
 and the mirror failing for most of the links checked in a run. The verify workflow also opens one per
 sensor whose current build is not ok. Each issue is found again by a hidden marker in its body and
 gets a comment only when the failure changes. The next clean run closes it.
+
+## Stored copies
+
+A build that passes at the `signed` level on every host is copied to the Cloudflare R2 bucket
+`spotify-versions-archive` by the verify workflow's report job (`sensors/archive.ts`), under
+`sha256/<hash>/<filename>`, and never overwritten. The copy is fetched again through the same
+pipeline and must have the SHA-256 the checks saw. `site/data/archive.json` records each copy, the
+files Worker in `worker/` serves them, and the bucket stays under 9 GB so it never leaves R2's free
+tier. Details and the limits: [web/README.md](../web/README.md#stored-copies-r2).
 
 ## Repeat the checks yourself
 

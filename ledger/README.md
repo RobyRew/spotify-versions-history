@@ -2,12 +2,18 @@
 
 The archive's source of truth: one JSON file per release, written by this repository's sensors, with git history as the audit trail.
 
+**Status:** the release files are not committed yet. Until the cutover in
+[ADR 0001](../docs/adr/0001-ledger-v2.md), the sensors write `site/data/*.json` and the website and
+feeds convert them with `fromLegacy` (`lib/ledger/legacy.ts`). Today this folder holds the release
+schema and the trust anchors the verifiers pin.
+
 | Path | Contents |
 |---|---|
 | `desktop/<major.minor>/<fullVersion>.json` | One desktop version: its Windows, Microsoft Store, macOS and Linux artifacts |
 | `android/…`, `ios/…` | The mobile products, in the same shape |
 | `sensors/*.json` | Each sensor's last reading: permanent-URL ETags, update-service offers, upstream catalog metadata, store listings |
 | `schema/release.schema.json` | JSON Schema of a release file, generated from `lib/ledger/schema.ts` with `npm run ledger:schema` |
+| `trust/` | The identities every build must carry (`anchors.json`), the pinned root certificates, Spotify's apt key and snapd's root account-key; see [docs/VERIFICATION.md](../docs/VERIFICATION.md#pinned-identities) |
 
 An artifact is one file format of one build for one platform and architecture; its id is
 `<fullVersion>-<platform>-<arch>-<format>`. Each artifact keeps two kinds of evidence apart:

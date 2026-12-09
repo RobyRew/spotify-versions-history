@@ -16,9 +16,13 @@ On a signed-in official build, log the request the app makes when it looks for a
 - if it is a URL: does it answer without a Play token, and does the path look like `upgrade.scdn.co` or `download.scdn.co`
 - the version string in the response, and any hash field
 
-If that response is an ordinary HTTPS object on a Spotify host, it gets the same treatment as a desktop offer: download while the signature lasts, record SHA-256, and copy to B2 only when the signature is about to die and amd64fox does not already answer 200 with that hash.
+If that response is an ordinary HTTPS object on a Spotify host, it gets the same treatment as a desktop offer: download while the signed link lasts, check the APK's signature, record its SHA-256 and, once it passes, keep a copy in R2 like the desktop builds ([VERIFICATION.md](VERIFICATION.md#stored-copies)).
 
 If the response is a Play delivery token, the catalog row stays a version record. There is no file to archive.
+
+## What the archive records until then
+
+`sensors/mobile-history.ts` (run every 6 hours by the Pages workflow, with the parsers in `sensors/mobile.ts`) writes `site/data/mobile-history.json`: the Google Play listing's update times, with the version reviewers report for the newest one (labelled as reported, never as Spotify's), and the App Store's version history. The website shows both at [/mobile](https://version-history.spotify.robyrew.com/mobile).
 
 ## iOS, for the same reason
 

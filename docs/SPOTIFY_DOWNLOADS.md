@@ -1,7 +1,8 @@
 # Where Spotify installers come from
 
-Findings from probing Spotify's distribution on 2026-09-17, recorded so the download policy in
-`src/BlockTheSpot.Core/Catalog.cs` and `InstallerService.cs` can be re-checked instead of trusted.
+Findings from probing Spotify's distribution on 2026-09-17, recorded so the release watcher
+(`site/scripts/watch-official.mjs`) and the desktop sensors (`sensors/channels/windows.ts`,
+`sensors/channels/macos.ts`) can be re-checked instead of trusted.
 
 ## Spotify publishes exactly one permanent installer URL per platform
 
@@ -12,8 +13,7 @@ Findings from probing Spotify's distribution on 2026-09-17, recorded so the down
 | `https://repository.spotify.com/pool/non-free/s/spotify-client/…` | Linux `.deb` packages, versioned, listed in the apt `Packages` index |
 
 These links are unsigned, stable and always point at the newest build. On 2026-09-17 the x64 EXE
-answered `200`, `Content-Length: 148153000`, `Last-Modified: Thu, 17 Sep 2026 15:26:53 GMT`. The
-app exposes this as **Latest official Spotify**.
+answered `200`, `Content-Length: 148153000`, `Last-Modified: Thu, 17 Sep 2026 15:26:53 GMT`.
 
 Three more observations (2026-09-18) shape the release watcher below:
 
@@ -76,10 +76,9 @@ Consequences observed:
 1. **Permanent-URL sensor, no account.** `HEAD` on the six URLs above; a changed `ETag` on a
    Windows EXE means a new build. The file is downloaded from Spotify with `If-Match`, its PE
    `ProductVersion`, machine type, SHA-256 and SHA-1 are read from the bytes, and the build is
-   recorded with the ETag, size and `Last-Modified`. When the `SPOTIFY_ARCHIVE_TAG` repository
-   variable is set (or the workflow input is ticked), the file is attached to that GitHub release as
-   `spotify_installer-<version>-<arch>.exe`, so older builds keep a copy that this repository's CI
-   took from Spotify, with its hash logged in the run and in `official.json`.
+   recorded with the ETag, size and `Last-Modified`. The archive's own copies do not come from
+   here: the daily verify run copies builds that pass their signature checks to Cloudflare R2
+   ([VERIFICATION.md](VERIFICATION.md#stored-copies)).
 2. **Update-service sensor, optional.** `site/scripts/probe-update-service.py` asks
    `desktop-update/v2/update` for each platform the way the client does, using a stored Spotify
    session (librespot-python, OAuth once: `python3 site/scripts/probe-update-service.py --login`,
@@ -108,7 +107,7 @@ Live run on 2026-09-18 with a stored session (claiming version 1.2.0.0), which s
   Spotify no longer pushes Intel macOS upgrades to old versions through this channel.
 - `poll_interval` varied between 11258 s and 14669 s across platforms (about 3–4 h, jittered).
 
-What the catalog and the app get from this: `sha256` per observed build, the permanent URL with
+What the catalog gets from this: `sha256` per observed build, the permanent URL with
 its ETag while the build is current, the signed link while its token lasts, the archive copy when
 one exists, and Spotify's `http_prefix`.
 
@@ -116,7 +115,7 @@ one exists, and Spotify's `http_prefix`.
 
 Every build keeps Spotify's own address on its row for good, downloadable or not. Sources are
 ordered Spotify first (permanent URL while current → signed link while valid → apt repository),
-then the CI archive copy, then the LoadSpot mirror; expired official links sort last, are never the
+then the archive's own copy in R2, then the LoadSpot mirror; expired official links sort last, are never the
 download button, and are rendered as the bare path so the record stays visible and copyable.
 
 Coverage of that record, checked 2026-09-18 against the git history of `LoaderSpot/table`
@@ -131,24 +130,7 @@ Coverage of that record, checked 2026-09-18 against the git history of `LoaderSp
 - 1.3.1.234 onward: the update-service sensor records `http_prefix` and the signed link for each
   build as it is released.
 
-## What the installer does with this
-
-1. **Latest official Spotify** downloads straight from `download.scdn.co`.
-2. A versioned build is tried in this order: Spotify's permanent URL with `If-Match` on the ETag the
-   watcher recorded (only while that build is current; 412 once it rotates), else Spotify's
-   `upgrade.scdn.co` link when one was ever published (403 once expired), then the CI archive copy,
-   then the LoadSpot filename. A failed request moves on and is logged as *Switching source*; a
-   SHA-256, size or executable mismatch does not fall back.
-3. A typed full version (`1.2.80.699.gd5f6ebe3`) or a link on either host becomes a choice through
-   `SpotifyVersions.TryCustom`; a link on any other host is rejected.
-4. When the feed carries a `sha256` (every build the watcher observed, plus the pinned tested build),
-   the whole download is hashed and a mismatch is rejected before anything runs. Every setup must
-   then carry a valid Authenticode signature from `O=Spotify AB` or `O=Spotify USA Inc.`
-   (`WindowsSpotifyPlatform.VerifySpotifyPublisherAsync`), and the installed version must equal the
-   selected one afterwards. Those checks, not the hostname, tie a mirror or archive download to
-   Spotify's own bytes.
-
-Re-check with:
+## Re-check
 
 ```sh
 curl -sI https://download.scdn.co/SpotifyFullSetupX64.exe | head -5
@@ -156,25 +138,4 @@ curl -sI https://upgrade.scdn.co/upgrade/client/win32-x86_64/spotify_installer-1
 curl -sI https://loadspot.amd64fox1.workers.dev/download/spotify_installer-1.2.93.667.g7b5cc0ce-x64.exe | head -1
 ```
 
-A signed link is only ever obtained by the watcher's optional second sensor in CI; the installer
-itself never holds a Spotify session.
-
-## Certificate roots the installer carries
-
-Reported 2026-09-18 from a Windows PC: `The SSL connection could not be established … UntrustedRoot`
-on the first `github.com` request, while the `*.github.io` catalog had loaded. Chains observed that day:
-
-| Host | Chain root |
-|---|---|
-| `github.com`, `api.github.com` | Sectigo Public Server Authentication Root E46 (cross-signed by USERTrust ECC) |
-| `*.github.io`, `objects.githubusercontent.com`, `raw.githubusercontent.com` | ISRG Root X1 |
-| `*.scdn.co` | GlobalSign Root CA - R3 |
-| `loadspot.amd64fox1.workers.dev` | GTS Root R4 (cross-signed by GlobalSign Root CA) |
-
-Windows receives the 2021 Sectigo root only through automatic root updates, which debloated,
-LTSC or offline installs may lack. `src/BlockTheSpot.Core/Roots.pem` (13 public roots taken from
-Apple's system root store, SHA-256 fingerprints inside) is consulted by `Downloads.ValidateCertificate`
-only when the system chain fails for `UntrustedRoot`/`PartialChain` alone; the server's intermediates
-are reused and the leaf must chain to one of the bundled roots. Any other TLS failure is fatal and
-reported with the host and issuer, without retries. `testdata/github_com_chain_2026-09-18.pem` keeps
-that day's chain for the regression test (verification time fixed to the capture date).
+A signed link is only ever obtained by the watcher's optional second sensor in CI.
