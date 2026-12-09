@@ -302,6 +302,36 @@
       "level": "signed",
       "archivedAt": "2026-12-04T04:36:32.896Z"
     },
+    "1.3.12.2781.g1dd5c2566d12-linux-x64-deb": {
+      "key": "1.3.12.2781.g1dd5c2566d12-linux-x64-deb",
+      "product": "desktop",
+      "version": "1.3.12.2781",
+      "fullVersion": "1.3.12.2781.g1dd5c2566d12",
+      "platform": "linux",
+      "arch": "x64",
+      "format": "deb",
+      "size": 190234584,
+      "sha256": "c93a8778219af5df4dc44220522d16b2ca187ecdeec57731cadb2cfc57ca96b8",
+      "object": "sha256/c93a8778219af5df4dc44220522d16b2ca187ecdeec57731cadb2cfc57ca96b8/spotify-1.3.12.2781.g1dd5c2566d12-linux-x64.deb",
+      "from": "https://repository.spotify.com/pool/non-free/s/spotify-client/spotify-client_1.3.12.2781.g1dd5c2566d12_amd64.deb",
+      "level": "signed",
+      "archivedAt": "2026-12-09T04:38:20.388Z"
+    },
+    "1.3.12.2781.g1dd5c2566d12-linux-x64-snap": {
+      "key": "1.3.12.2781.g1dd5c2566d12-linux-x64-snap",
+      "product": "desktop",
+      "version": "1.3.12.2781",
+      "fullVersion": "1.3.12.2781.g1dd5c2566d12",
+      "platform": "linux",
+      "arch": "x64",
+      "format": "snap",
+      "size": 204615680,
+      "sha256": "3c270cbb622a864c560350a9b7f401f1360454f1701aacd7a70ed5fe05c7d068",
+      "object": "sha256/3c270cbb622a864c560350a9b7f401f1360454f1701aacd7a70ed5fe05c7d068/spotify-1.3.12.2781.g1dd5c2566d12-linux-x64.snap",
+      "from": "https://api.snapcraft.io/api/v1/snaps/download/pOBIoZ2LrCB3rDohMxoYGnbN14EHOgD7_104.snap",
+      "level": "signed",
+      "archivedAt": "2026-12-09T04:38:20.388Z"
+    },
     "1.3.12.2781.g1dd5c2566d12-windows-arm64-exe": {
       "key": "1.3.12.2781.g1dd5c2566d12-windows-arm64-exe",
       "product": "desktop",
