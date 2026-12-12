@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-09T12:34:00.194Z",
+  "checkedAt": "2026-12-12T00:47:57.610Z",
   "ios": {
     "bundleId": "com.spotify.client",
-    "version": "9.2.6",
-    "releaseDate": "2026-12-03T06:57:04Z",
+    "version": "9.2.8",
+    "releaseDate": "2026-12-11T19:08:15Z",
     "listing": "https://apps.apple.com/us/app/spotify-music-and-podcasts/id324684580",
     "devices": [
       "ios",
