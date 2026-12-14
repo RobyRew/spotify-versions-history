@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "changedAt": "2026-12-12T06:52:47.166Z",
+  "changedAt": "2026-12-14T12:34:27.034Z",
   "ios": {
     "listing": "https://apps.apple.com/us/app/spotify-music-and-podcasts/id324684580",
     "versions": [
@@ -157,6 +157,11 @@
   "android": {
     "listing": "https://play.google.com/store/apps/details?id=com.spotify.music",
     "updates": [
+      {
+        "updatedAt": "2026-12-14T08:53:50Z",
+        "firstSeen": "2026-12-14T12:34:27.034Z",
+        "reportedVersion": "9.1.82.2155"
+      },
       {
         "updatedAt": "2026-12-08T09:31:51Z",
         "firstSeen": "2026-12-08T18:25:42.385Z",
