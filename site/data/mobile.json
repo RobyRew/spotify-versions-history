@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-12T06:52:46.000Z",
+  "checkedAt": "2026-12-15T18:30:30.666Z",
   "ios": {
     "bundleId": "com.spotify.client",
     "version": "9.2.8",
@@ -15,7 +15,7 @@
     "productId": "9NCBCSZSJRSB",
     "title": "Spotify - Music and Podcasts",
     "version": null,
-    "lastUpdate": "2026-12-09T10:25:19Z",
+    "lastUpdate": "2026-12-15T16:39:58Z",
     "listing": "https://apps.microsoft.com/detail/9ncbcszsjrsb"
   },
   "android": {
