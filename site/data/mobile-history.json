@@ -1,9 +1,14 @@
 {
   "schemaVersion": 1,
-  "changedAt": "2026-12-17T00:37:33.801Z",
+  "changedAt": "2026-12-17T10:33:51.441Z",
   "ios": {
     "listing": "https://apps.apple.com/us/app/spotify-music-and-podcasts/id324684580",
     "versions": [
+      {
+        "version": "9.2.10",
+        "releasedAt": "2026-12-17T07:12:30Z",
+        "firstSeen": "2026-12-17T10:33:51.441Z"
+      },
       {
         "version": "9.2.8",
         "releasedAt": "2026-12-11T19:08:15Z",
